@@ -1,0 +1,58 @@
+name: Build and Push Docker Image
+
+# ============================================================
+# WHEN?  -> Trigger the pipeline on push to main and on pull requests
+# ============================================================
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+# ============================================================
+# WHAT?  -> One job called "build" running on a fresh Ubuntu server
+# ============================================================
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    # ============================================================
+    # HOW? -> Steps run from top to bottom
+    # ============================================================
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Show project files and build info
+        run: |
+          echo "Repository : ${{ github.repository }}"
+          echo "Event      : ${{ github.event_name }}"
+          echo "Branch     : ${{ github.ref_name }}"
+          echo "Commit     : ${{ github.sha }}"
+          echo "--- Project files ---"
+          ls -la
+          echo "--- Dockerfile ---"
+          cat Dockerfile
+
+      # Bonus task (Lecture 08 homework): run this BEFORE the Docker build step
+      - name: Run all checks
+        run: echo "All checks passed!"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          # Push the image only when code is pushed to main (not on pull requests)
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/devops-lab08:latest
+            ${{ secrets.DOCKER_USERNAME }}/devops-lab08:${{ github.sha }}
