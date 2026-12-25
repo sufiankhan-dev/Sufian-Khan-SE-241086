@@ -1,0 +1,11 @@
+{
+  "name": "sufian-khan-se-241086-devops-lab08",
+  "version": "1.0.0",
+  "description": "DevOps Lecture 08 CI/CD assignment - Sufian Khan (SE-241086)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "author": "Sufian Khan (SE-241086)",
+  "license": "MIT"
+}
